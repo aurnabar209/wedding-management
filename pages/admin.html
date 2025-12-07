@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <style>
+     html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+    .sidebar details summary {
+      cursor: pointer;
+      padding: 5px 0;
+      color: #c94f7c;
+      font-weight: bold;
+    }
+    .sidebar details[open] summary::after {
+      content: "▲";
+      float: right;
+    }
+    .sidebar details summary::after {
+      content: "▼";
+      float: right;
+    }
+    .sidebar details ul {
+      list-style: none;
+      padding-left: 15px;
+    }
+    .sidebar details ul li {
+      padding: 3px 0;
+    }
+    .sidebar a {
+      text-decoration: none;
+      color: #333;
+    }
+    .sidebar a:hover {
+      color: #c94f7c;
+    }
+    #logout-button {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <nav class="sidebar">
+      <h2>Admin</h2>
+      <ul>
+        <li><a href="/admin_clients.html">Clients</a></li>
+        <li><a href="/baker.html">Baker</a></li>
+        <li><a href="/admin_vanue.html">Venue</a></li>
+        <li><a href="/cook.html">Cook</a></li>
+
+        <!-- Saloon Dropdown -->
+        <li>
+          <details>
+            <summary>Saloon</summary>
+            <ul>
+              <li><a href="/admin_package.html">View Package Orders</a></li>
+              <li><a href="/saloon_team.html">My Team</a></li>
+            </ul>
+          </details>
+        </li>
+
+        <li><a href="calender.html">Calender</a></li>
+        <li><a href="/florist.html">Florist</a></li>
+        <li><a href="/decorator.html">Decorator</a></li>
+        <li><a id="logout-button" href="#">Logout</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <h1>Welcome to the Admin Dashboard</h1>
+      <div id="date-box">Today's Date: <span id="current-date"></span></div>
+    </main>
+  </div>
+
+  <script>
+    const dateEl = document.getElementById("current-date");
+    const today = new Date();
+    const formatted = today.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+    dateEl.textContent = formatted;
+  </script>
+
+  <script type="module">
+    import { createClient } from '';
+    
+    const supabase = createClient(
+      '',
+      ''
+    );
+
+    const logoutBtn = document.getElementById('logout-button');
+    logoutBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await supabase.auth.signOut();
+      alert('You have been logged out!');
+      window.location.href = '/'; // Redirect to homepage or login
+    });
+  </script>
+</body>
+</html>

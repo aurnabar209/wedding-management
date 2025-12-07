@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Venue Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      background: #fff0f4;
+      color: #333;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h1 {
+      color: #c94f7c;
+      margin-bottom: 0.2rem;
+    }
+
+    .venue-info {
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+      gap: 15px;
+      margin-bottom: 1.5rem;
+    }
+
+    .image-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .image-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(255, 143, 163, 0.8);
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: #e06a82;
+    }
+
+    form {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    input[type="file"] {
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background: #ff8fa3;
+      border: none;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background: #e06a82;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="venueName">Loading...</h1>
+  <div class="venue-info" id="venueDescription">Please wait while loading venue details...</div>
+  <div class="venue-info" id="venuePrice"></div>
+
+  <h2>Venue Images</h2>
+  <div class="images-grid" id="imagesGrid">
+    <!-- Images will appear here -->
+  </div>
+
+  <h3>Upload New Images</h3>
+  <form id="uploadForm">
+    <input type="file" id="imageFiles" multiple accept="image/*" />
+    <br />
+    <button type="submit">Upload Images</button>
+  </form>
+
+  <script type="module">
+    import { createClient } from ''
+
+    const supabaseUrl = ''
+     const supabaseKey = '' // your public anon key
+
+    const supabase = createClient(supabaseUrl, supabaseKey)
+    
+
+    // Get venue ID from query parameter ?id=...
+    const urlParams = new URLSearchParams(window.location.search)
+    const venueId = urlParams.get('id')
+
+    if (!venueId) {
+      alert('No venue ID specified in URL (e.g. admin_venue_details.html?id=123)')
+      throw new Error('Venue ID missing')
+    }
+
+    // Elements
+    const venueNameEl = document.getElementById('venueName')
+    const venueDescEl = document.getElementById('venueDescription')
+    const venuePriceEl = document.getElementById('venuePrice')
+    const imagesGrid = document.getElementById('imagesGrid')
+    const uploadForm = document.getElementById('uploadForm')
+    const imageFilesInput = document.getElementById('imageFiles')
+
+    // Load venue details
+    async function loadVenue() {
+      const { data: venue, error } = await supabase
+        .from('venue')
+        .select('*')
+        .eq('id', venueId)
+        .single()
+
+      if (error) {
+        alert('Failed to load venue details: ' + error.message)
+        return
+      }
+
+      venueNameEl.textContent = venue.name
+      venueDescEl.textContent = venue.description
+      venuePriceEl.textContent = 'Price: ' + (venue.price || 'N/A')
+    }
+
+    // Load images from Supabase Storage for this venue slug folder
+    async function loadImages() {
+      // Get venue slug for folder path
+      const { data: venue, error } = await supabase
+        .from('venue')
+        .select('slug')
+        .eq('id', venueId)
+        .single()
+
+      if (error) {
+        alert('Failed to get venue slug: ' + error.message)
+        return
+      }
+
+      const slug = venue.slug
+
+      // List all images in the venue folder
+      const { data: files, error: listError } = await supabase
+        .storage
+        .from('venue-images')
+        .list(`${slug}/`)
+
+      if (listError) {
+        alert('Failed to load images: ' + listError.message)
+        return
+      }
+
+      imagesGrid.innerHTML = ''
+
+      // Create image cards
+      for (const file of files) {
+        const imageUrl = `https://jlsudxeivhavpeeotnmg.supabase.co/storage/v1/object/public/venue-images/${slug}/${file.name}`
+
+        const div = document.createElement('div')
+        div.className = 'image-card'
+
+        const img = document.createElement('img')
+        img.src = imageUrl
+        img.alt = file.name
+
+        const btn = document.createElement('button')
+        btn.textContent = '×'
+        btn.className = 'delete-btn'
+        btn.title = 'Delete Image'
+        btn.onclick = () => deleteImage(slug, file.name)
+
+        div.appendChild(img)
+        div.appendChild(btn)
+        imagesGrid.appendChild(div)
+      }
+    }
+
+    // Delete image
+    async function deleteImage(slug, filename) {
+      if (!confirm(`Delete image "${filename}"? This cannot be undone.`)) return
+
+      const { error } = await supabase
+        .storage
+        .from('venue-images')
+        .remove([`${slug}/${filename}`])
+
+      if (error) {
+        alert('Failed to delete image: ' + error.message)
+        return
+      }
+
+      alert('Image deleted successfully')
+      loadImages()
+    }
+
+    // Upload images
+    uploadForm.onsubmit = async (e) => {
+      e.preventDefault()
+      const files = imageFilesInput.files
+
+      if (!files.length) {
+        alert('Please select at least one image to upload')
+        return
+      }
+
+      // Get venue slug for folder path
+      const { data: venue, error } = await supabase
+        .from('venue')
+        .select('slug')
+        .eq('id', venueId)
+        .single()
+
+      if (error) {
+        alert('Failed to get venue slug: ' + error.message)
+        return
+      }
+
+      const slug = venue.slug
+
+      // Upload each file
+      for (const file of files) {
+        const path = `${slug}/${file.name}`
+        
+        const { error: uploadError } = await supabase
+          .storage
+          .from('venue-images')
+          .upload(path, file, { upsert: true })
+
+        if (uploadError) {
+          alert('Failed to upload "' + file.name + '": ' + uploadError.message)
+          return
+        }
+      }
+
+      alert('Images uploaded successfully!')
+      imageFilesInput.value = ''
+      loadImages()
+    }
+
+    // Initial load
+    loadVenue()
+    loadImages()
+  </script>
+
+</body>
+</html>

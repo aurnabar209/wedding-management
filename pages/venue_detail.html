@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venue Details</title>
+  <link rel="stylesheet" href="./../css/style.css" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <style>
+      html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+    body {
+      display: flex;
+      flex-wrap: wrap;
+      background: #fff0f4;
+      font-family: sans-serif;
+      padding: 3rem 2rem 2rem;
+      margin: 0;
+    }
+
+    a.back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      text-decoration: none;
+      font-size: 16px;
+      color: #c94f7c;
+      background: #ffe3ea;
+      padding: 8px 14px;
+      border-radius: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .left, .right {
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+
+    .left {
+      flex: 2;
+    }
+
+    .right {
+      flex: 1;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 2rem;
+      height: fit-content;
+    }
+
+    #venue-description {
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+      color: #a65c7a;
+      font-style: italic;
+    }
+
+    .venue-title {
+      font-size: 2rem;
+      color: #c94f7c;
+      margin-bottom: 1rem;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .image-grid img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    form input, form textarea, form button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+    }
+
+    form button {
+      background: #ff8fa3;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="/venu_page.html" class="back-btn">&larr; Back to Venues</a>
+
+  <div class="left">
+    <div id="venue-description">Loading description...</div>
+    <div class="venue-title" id="venue-name">Venue Name</div>
+    <div class="image-grid" id="image-grid"></div>
+  </div>
+
+  <div class="right">
+    <h3>Book This Venue</h3>
+    <form id="bookingForm">
+      <input type="text" placeholder="Your Name" required />
+      <input type="email" placeholder="Your Email" required />
+      <input type="date" required />
+      <textarea placeholder="Special Requests" rows="4"></textarea>
+      <button type="submit">Submit Booking</button>
+<button type="button" id="viewMyBookings" style="margin-top: 1rem; background: #c94f7c;">My Bookings</button>
+
+
+    </form>
+  </div>
+
+<script type="module">
+  import { createClient } from ''
+
+  const supabase = createClient(
+    '',''
+    
+)
+
+  const bookingForm = document.getElementById('bookingForm')
+  const emailInput = bookingForm.querySelector('input[type="email"]')
+  const rightPanel = document.querySelector('.right')
+  const urlParams = new URLSearchParams(window.location.search)
+  const venueSlug = urlParams.get('id')
+
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) {
+    rightPanel.innerHTML = "<p style='color:#c94f7c;'>Please log in to book this venue.</p>"
+  } else {
+    emailInput.value = user.email
+    emailInput.disabled = true
+
+    bookingForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+
+      const name = bookingForm[0].value.trim()
+      const email = user.email
+      const date = bookingForm[2].value
+      const requests = bookingForm[3].value.trim()
+      const user_id = user.id // Needed for RLS
+
+      if (!venueSlug) {
+        alert("Venue ID is missing.")
+        return
+      }
+
+      try {
+        const response = await fetch('/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, date, requests, venue_slug: venueSlug, user_id })
+        })
+
+        const result = await response.json()
+
+        if (result.error) {
+          alert('Booking failed: ' + result.error)
+        } else {
+          alert('Booking submitted successfully! Check your email.')
+          bookingForm.reset()
+        }
+      } catch (err) {
+        alert('Something went wrong. Please try again later.')
+        console.error(err)
+      }
+    })
+  }
+
+  async function loadVenueImages() {
+    if (!venueSlug) {
+      alert("Missing venue ID in URL.")
+      return
+    }
+
+    const { data: venue, error } = await supabase
+      .from('venue')
+      .select('*')
+      .eq('slug', venueSlug)
+      .single()
+
+    if (error || !venue) {
+      alert('Venue not found')
+      return
+    }
+
+    document.getElementById('venue-description').textContent = venue.description || "No description available."
+    document.getElementById('venue-name').textContent = venue.name
+
+    const { data: files, error: listError } = await supabase
+      .storage
+      .from('venue-images')
+      .list(`${venue.slug}`, { limit: 100 })
+
+    if (listError || !files) {
+      console.error("Image listing error:", listError)
+      return
+    }
+
+    const grid = document.getElementById('image-grid')
+    files.forEach(file => {
+      const img = document.createElement('img')
+      img.src = `https://jlsudxeivhavpeeotnmg.supabase.co/storage/v1/object/public/venue-images/${venue.slug}/${file.name}`
+      img.alt = file.name
+      grid.appendChild(img)
+    })
+  }
+
+  loadVenueImages()
+  // Redirect to client bookings page
+document.getElementById('viewMyBookings').addEventListener('click', () => {
+  window.location.href = '/client_booking.html';
+});
+
+</script>
+
+</body>
+</html>

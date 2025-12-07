@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Calendar with Supabase Notes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff0f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    .calendar {
+      width: 420px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    select, button {
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: white;
+      color: #c94f7c;
+      cursor: pointer;
+    }
+    select:hover, button:hover {
+      background: #ffc2d5;
+      color: white;
+      border-color: #c94f7c;
+    }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .day {
+      background: #ffe4ec;
+      border-radius: 6px;
+      min-height: 60px;
+      padding: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      position: relative;
+      user-select: none;
+    }
+    .day:hover {
+      background: #fdd2de;
+    }
+    .day.disabled {
+      background: transparent;
+      cursor: default;
+    }
+    .day-name {
+      font-weight: bold;
+      background: #ffc2d5;
+      text-align: center;
+      user-select: none;
+    }
+    .note-dot {
+      width: 6px;
+      height: 6px;
+      background: #c94f7c;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+    }
+    #popup {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 10;
+      width: 300px;
+    }
+    #popup textarea {
+      width: 100%;
+      height: 60px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      padding: 8px;
+      font-size: 14px;
+      resize: none;
+    }
+    .note {
+      background: #ffb6c1;
+      padding: 6px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+      font-size: 13px;
+      position: relative;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .note-actions {
+      font-size: 11px;
+      text-align: right;
+    }
+    .note-actions span {
+      cursor: pointer;
+      margin-left: 10px;
+      color: #c94f7c;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="calendar">
+    <div class="calendar-header">
+      <div>
+        <select id="monthSelect"></select>
+        <select id="yearSelect"></select>
+      </div>
+      <button id="goBtn">Go</button>
+    </div>
+    <h2 id="monthYear" style="color:#c94f7c;"></h2>
+    <div class="days" id="calendarDays"></div>
+  </div>
+
+  <div id="popup">
+    <h3 style="color:#c94f7c;">Notes for <span id="popupDate"></span></h3>
+    <textarea id="noteText" placeholder="Type your note..."></textarea>
+    <button onclick="saveNote()">Save</button>
+    <button onclick="closePopup()">Close</button>
+    <div id="popup-notes"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from '';
+
+    const supabase = createClient(
+      '',
+      '');
+
+    const calendarDays = document.getElementById('calendarDays');
+    const monthYear = document.getElementById('monthYear');
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect = document.getElementById('yearSelect');
+    const popup = document.getElementById('popup');
+    const noteText = document.getElementById('noteText');
+    const popupDate = document.getElementById('popupDate');
+    const popupNotes = document.getElementById('popup-notes');
+
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    let selectedDate = '';
+    let allNotes = {};
+
+    const monthNames = Array.from({ length: 12 }, (_, i) =>
+      new Date(0, i).toLocaleString('default', { month: 'long' })
+    );
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function populateDropdowns() {
+      monthNames.forEach((m, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = m;
+        if (i === currentMonth) option.selected = true;
+        monthSelect.appendChild(option);
+      });
+
+      for (let y = currentYear - 20; y <= currentYear + 20; y++) {
+        const option = document.createElement('option');
+        option.value = y;
+        option.textContent = y;
+        if (y === currentYear) option.selected = true;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    function getDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    async function fetchNotesForMonth(year, month) {
+      const start = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+      const end = `${year}-${String(month + 1).padStart(2, '0')}-31`;
+      const { data, error } = await supabase
+        .from('calendar_notes')
+        .select('*')
+        .gte('date', start)
+        .lte('date', end);
+
+      if (error) {
+        console.error('Error fetching notes:', error);
+        allNotes = {};
+        return;
+      }
+
+      allNotes = {};
+      data.forEach(({ id, date, note }) => {
+        if (!allNotes[date]) allNotes[date] = [];
+        allNotes[date].push({ id, note });
+      });
+    }
+
+    async function generateCalendar(month, year) {
+      await fetchNotesForMonth(year, month);
+      calendarDays.innerHTML = '';
+      monthYear.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      dayNames.forEach(d => {
+        const el = document.createElement('div');
+        el.textContent = d;
+        el.className = 'day day-name disabled';
+        calendarDays.appendChild(el);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day disabled';
+        calendarDays.appendChild(empty);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = getDateKey(year, month, d);
+        const day = document.createElement('div');
+        day.className = 'day';
+        day.textContent = d;
+
+        if (allNotes[dateKey]?.length) {
+          const dot = document.createElement('div');
+          dot.className = 'note-dot';
+          day.appendChild(dot);
+        }
+
+        day.addEventListener('click', () => openPopup(dateKey));
+        calendarDays.appendChild(day);
+      }
+    }
+
+    function openPopup(dateKey) {
+      selectedDate = dateKey;
+      popupDate.textContent = dateKey;
+      noteText.value = '';
+      popupNotes.innerHTML = '';
+
+      if (allNotes[dateKey]) {
+        allNotes[dateKey].forEach(note => {
+          const div = document.createElement('div');
+          div.className = 'note';
+          div.innerHTML = `
+            ${note.note}
+            <div class="note-actions">
+              <span onclick="editNote('${note.id}', \`${note.note.replace(/`/g, "\\`")}\`)">✎</span>
+              <span onclick="deleteNote('${note.id}')">🗑</span>
+            </div>`;
+          popupNotes.appendChild(div);
+        });
+      }
+
+      popup.style.display = 'block';
+    }
+
+    window.closePopup = () => {
+      popup.style.display = 'none';
+    };
+
+    window.saveNote = async () => {
+      const note = noteText.value.trim();
+      if (!note) return alert('Note cannot be empty.');
+
+      const { error } = await supabase.from('calendar_notes').insert({ date: selectedDate, note });
+      if (error) {
+        alert('Failed to save note: ' + error.message);
+        return;
+      }
+      closePopup();
+      generateCalendar(currentMonth, currentYear);
+    };
+
+    window.editNote = (id, content) => {
+      noteText.value = content;
+      deleteNote(id);
+    };
+
+    window.deleteNote = async (id) => {
+      const { error } = await supabase.from('calendar_notes').delete().eq('id', id);
+      if (error) {
+        alert('Failed to delete note: ' + error.message);
+        return;
+      }
+      openPopup(selectedDate);
+      generateCalendar(currentMonth, currentYear);
+    };
+
+    // 👇 Fix: Go button now works
+    document.getElementById("goBtn").addEventListener("click", () => {
+      currentMonth = parseInt(monthSelect.value);
+      currentYear = parseInt(yearSelect.value);
+      generateCalendar(currentMonth, currentYear);
+    });
+
+    populateDropdowns();
+    generateCalendar(currentMonth, currentYear);
+  </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - Manage Bookings</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 2rem;
+      background: #fff0f4;
+      color: #333;
+    }
+    h2 {
+      color: #c94f7c;
+      text-align: center;
+      margin-top: 2rem;
+    }
+    .section {
+      background: #fff;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .booking {
+      border-bottom: 1px solid #eee;
+      padding: 0.75rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .booking:last-child {
+      border-bottom: none;
+    }
+    .booking-info p {
+      margin: 0.2rem 0;
+    }
+    .booking-actions {
+      min-width: 130px;
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+    button {
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.accept {
+      background-color: #4CAF50;
+      color: white;
+    }
+    button.reject {
+      background-color: #f44336;
+      color: white;
+    }
+    button.delete {
+      background-color: #888;
+      color: white;
+      font-weight: bold;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      padding: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align:center; color:#c94f7c;">Admin Booking Management</h1>
+
+  <div class="section" id="pending-section">
+    <h2>Pending Bookings</h2>
+    <div id="pending-list">Loading...</div>
+  </div>
+
+  <div class="section" id="accepted-section">
+    <h2>Accepted Bookings</h2>
+    <div id="accepted-list">Loading...</div>
+  </div>
+
+  <div class="section" id="rejected-section">
+    <h2>Rejected Bookings</h2>
+    <div id="rejected-list">Loading...</div>
+  </div>
+
+  <div class="section" id="cancelled-section">
+    <h2>Cancelled Bookings</h2>
+    <div id="cancelled-list">Loading...</div>
+  </div>
+
+  <script type="module">
+    import { createClient } from '';
+
+    const supabase = createClient(
+      '',
+      '');
+
+    const pendingList = document.getElementById('pending-list');
+    const acceptedList = document.getElementById('accepted-list');
+    const rejectedList = document.getElementById('rejected-list');
+    const cancelledList = document.getElementById('cancelled-list');
+
+    async function loadBookings() {
+      const { data: bookings, error } = await supabase
+        .from('venue_booking')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        const msg = 'Failed to load bookings: ' + error.message;
+        pendingList.textContent = acceptedList.textContent = rejectedList.textContent = cancelledList.textContent = msg;
+        return;
+      }
+
+      if (!bookings.length) {
+        const msg = 'No bookings found.';
+        pendingList.textContent = acceptedList.textContent = rejectedList.textContent = cancelledList.textContent = msg;
+        return;
+      }
+
+      // Clear lists
+      pendingList.innerHTML = '';
+      acceptedList.innerHTML = '';
+      rejectedList.innerHTML = '';
+      cancelledList.innerHTML = '';
+
+      bookings.forEach(b => {
+        if (!b.user_id) {
+          console.warn('Skipping booking with missing user_id:', b);
+          return;
+        }
+
+        const bookingEl = document.createElement('div');
+        bookingEl.className = 'booking';
+
+        bookingEl.innerHTML = `
+          <div class="booking-info">
+            <p><strong>Name:</strong> ${b.name}</p>
+            <p><strong>Email:</strong> ${b.email}</p>
+            <p><strong>Venue:</strong> ${b.venue_slug}</p>
+            <p><strong>Date:</strong> ${b.date}</p>
+            <p><strong>Status:</strong> ${b.status || 'pending'}</p>
+          </div>
+          <div class="booking-actions"></div>
+        `;
+
+        const actions = bookingEl.querySelector('.booking-actions');
+        const status = (b.status || '').toString().trim().toLowerCase();
+
+        if (!status || status === 'pending') {
+          const acceptBtn = document.createElement('button');
+          acceptBtn.className = 'accept';
+          acceptBtn.textContent = 'Accept';
+          acceptBtn.onclick = () => updateStatus(b.user_id, 'accepted');
+
+          const rejectBtn = document.createElement('button');
+          rejectBtn.className = 'reject';
+          rejectBtn.textContent = 'Reject';
+          rejectBtn.onclick = () => updateStatus(b.user_id, 'rejected');
+
+          actions.appendChild(acceptBtn);
+          actions.appendChild(rejectBtn);
+          pendingList.appendChild(bookingEl);
+
+        } else if (status === 'accepted') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'delete';
+          delBtn.textContent = '×';
+          delBtn.title = 'Delete booking';
+          delBtn.onclick = () => deleteBooking(b.user_id);
+
+          actions.appendChild(delBtn);
+          acceptedList.appendChild(bookingEl);
+
+        } else if (status === 'rejected') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'delete';
+          delBtn.textContent = '×';
+          delBtn.title = 'Delete booking';
+          delBtn.onclick = () => deleteBooking(b.user_id);
+
+          actions.appendChild(delBtn);
+          rejectedList.appendChild(bookingEl);
+
+        } else if (status === 'canceled' || status === 'cancelled') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'delete';
+          delBtn.textContent = '×';
+          delBtn.title = 'Delete booking';
+          delBtn.onclick = () => deleteBooking(b.user_id);
+
+          actions.appendChild(delBtn);
+          cancelledList.appendChild(bookingEl);
+
+        } else {
+          pendingList.appendChild(bookingEl);
+        }
+      });
+    }
+
+    async function updateStatus(userId, status) {
+      if (!userId) {
+        alert('Error: Missing user_id');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('venue_booking')
+        .update({ status })
+        .eq('user_id', userId);
+
+      if (error) {
+        alert('Failed to update booking: ' + error.message);
+      } else {
+        alert(`Booking ${status}`);
+        loadBookings();
+      }
+    }
+
+    async function deleteBooking(userId) {
+      if (!userId) {
+        alert('Error: Missing user_id');
+        return;
+      }
+
+      if (!confirm('Are you sure you want to delete this booking?')) return;
+
+      const { error } = await supabase
+        .from('venue_booking')
+        .delete()
+        .eq('user_id', userId);
+
+      if (error) {
+        alert('Failed to delete booking: ' + error.message);
+      } else {
+        alert('Booking deleted');
+        loadBookings();
+      }
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

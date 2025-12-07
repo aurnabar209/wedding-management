@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Package Orders</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff0f4;
+      padding: 2rem;
+    }
+    h1 {
+      color: #c94f7c;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    select, button {
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #ff7f9f;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #e8668a;
+    }
+  </style>
+</head>
+<body>
+  <h1>Package Orders</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Email</th><th>Phone</th><th>Package</th><th>Price</th><th>Appointment</th><th>Notes</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="order-body"></tbody>
+  </table>
+
+  <script type="module">
+    import { createClient } from '';
+
+    const supabase = createClient('', '');
+    const orderBody = document.getElementById('order-body');
+
+    async function loadOrders() {
+      const { data, error } = await supabase.from('package_purchases').select('*').order('created_at', { ascending: false });
+      if (error) return alert('Error loading orders');
+      renderOrders(data);
+    }
+
+    function renderOrders(data) {
+      orderBody.innerHTML = '';
+      data.forEach(order => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${order.name}</td>
+          <td>${order.email}</td>
+          <td>${order.phone}</td>
+          <td>${order.package_name}</td>
+          <td>${order.price}</td>
+          <td>${order.appointment_date}</td>
+          <td>${order.notes || ''}</td>
+          <td>
+            <select onchange="updateStatus('${order.id}', this.value)">
+              <option ${order.status === 'Paid' ? 'selected' : ''}>Paid</option>
+              <option ${order.status === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
+            </select>
+          </td>
+          <td><button onclick="deleteOrder('${order.id}')">Delete</button></td>
+        `;
+        orderBody.appendChild(row);
+      });
+    }
+
+    window.updateStatus = async (id, status) => {
+      const { error } = await supabase.from('package_purchases').update({ status }).eq('id', id);
+      if (error) alert("Failed to update status");
+    };
+
+    window.deleteOrder = async (id) => {
+      if (!confirm("Delete this order?")) return;
+      const { error } = await supabase.from('package_purchases').delete().eq('id', id);
+      if (error) alert("Delete failed");
+      else loadOrders();
+    };
+
+    loadOrders();
+  </script>
+</body>
+</html>

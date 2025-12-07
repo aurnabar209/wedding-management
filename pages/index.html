@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Planner</title>
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+      html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+   .popup-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-box {
+      background: #fff0f4;
+      padding: 40px 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease-in-out;
+      position: relative;
+    }
+    .popup-box h2 {
+      margin-bottom: 20px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: #d6336c;
+    }
+    .popup-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .popup-box button {
+      background-color: #ff7f9c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .popup-box .switch-form {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .popup-box .switch-form a {
+      color: #d6336c;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .forgot-link {
+  text-align: right;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.forgot-link a {
+  font-size: 13px;
+  color: #d6336c;
+  text-decoration: none;
+}
+
+.forgot-link a:hover {
+  text-decoration: underline;
+}
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="/images/logo.png" alt="Logo" style="width: 60px;">
+    <input type="checkbox" id="check">
+    <label for="check" class="menu-bar">
+      <i class="bx bx-menu" id="menu-icon"></i>
+      <i class="bx bx-x" id="close-icon"></i>
+    </label>
+    <nav class="navbar">
+      <a href="/">Home</a>
+      <a href="/about.html">About Us</a>
+      <a href="/services.html">Services</a>
+      <a href="/our_packages.html">Our Packages</a>
+      <a href="/venu_page.html">Venue</a>
+      <a href="/testimonials.html">Customize</a>
+      <a href="/login.html">Admin</a>
+      <a href="#" id="login-toggle">Login</a>
+    </nav>
+  </header>
+
+
+
+   <section class="home">
+  <div class="image-slide"></div>
+  <div class="content">
+    <span>Your Wedding, Your Way</span>
+    <h3>We Make Every Moment Special!</h3>
+    <a href="/about.html" class="btn home-btn">Learn More</a>
+  </div>
+</section>
+
+
+    <section class="step-container">
+      <div class="step">
+        <span>01</span>
+        <h3>Engagement</h3>
+        <p>
+          We are thrilled to share the exciting news of our engagement with our beloved 
+          family and friends! On [date], [Partner A] and [Partner B] took the next step 
+          in their journey together, saying "yes" to a lifetime of love, laughter, and 
+          shared dreams. 
+        </p>
+        <a href="/our_packages.html" class="btn">learn more</a>
+      </div>
+      <div class="step">
+        <span>02</span>
+        <h3>Save The Date</h3>
+        <p>
+          We are excited to celebrate our love and commitment with all of you! Please 
+          save the date for our upcoming wedding. More details to 
+          follow soon! Thank you for sharing in our joy as we begin this incredible 
+          journey together. We can't wait to celebrate with you! 
+        </p>
+        <a href="/our_packages.html" class="btn">learn more</a>
+      </div>
+      <div class="step">
+        <span>03</span>
+        <h3>Wedding Ceremony</h3>
+        <p>
+          We are delighted to welcome you to our wedding ceremony as we join together 
+          in love and celebration. Today, surrounded by our cherished family and friends,
+          we embark on a journey of lifelong partnership and commitment.
+        </p>
+        <a href="/our_packages.html" class="btn">learn more</a>
+      </div>
+    </section>
+
+    <!--Start Clients -->
+
+    <section class="clients">
+      <div class="clients-heading">
+        <h1>Our Previous Clients</h1>
+      </div>
+      <div class="row">
+        <div class="box-container">
+          <div class="box">
+            <img src="/images/Rohini-Swapnil.jpg" alt="Image not Found" />
+            <div class="client-info">
+              <h3>01. Rohini & Swapnil</h3>
+              <p> <i class='bx bxs-quote-alt-left'></i>Rohini and Swapnil's wedding was a magical
+                 celebration of love, uniting two hearts in a beautiful ceremony filled with joy, 
+                 laughter, and heartfelt moments. From the vibrant colors of the traditional attire
+                  to the melodious music and delectable cuisine, every detail reflected the couple's
+                   personalities and cultural heritage. Family and friends gathered to witness their
+                    union, sharing in the happiness of this special day. As they exchanged vows and 
+                    rings, promises were made to support and cherish each other through all of life's
+                     adventures. 
+                 <i class='bx bxs-quote-alt-right'></i> </p>
+            </div>
+          </div>
+          <div class="box">
+            <img src="/images/Ankita-Mangesh.jpg" alt="Image not Found" />
+            <div class="client-info">
+              <h3>02. Ankita & Mangesh</h3>
+              <p> <i class='bx bxs-quote-alt-left'></i>Ankita and Mangesh's wedding was a spectacular
+                 affair, blending tradition with modern elegance. The venue was adorned with luxurious
+                  decorations, creating a fairy tale-like ambiance. Ankita looked radiant in her 
+                  exquisite bridal attire, while Mangesh was handsome in his traditional ensemble.
+                   The ceremony was a beautiful blend of cultural customs and heartfelt moments, 
+                   as the couple exchanged vows in front of their loved ones. The air was filled with
+                    the sounds of joyous music and laughter, creating an atmosphere of pure bliss. 
+                    As Ankita and Mangesh embarked on this new journey together, they were surrounded
+                     by the love and blessings of their family and friends. 
+                <i class='bx bxs-quote-alt-right'></i> </p>
+            </div>
+          </div>
+        </div>
+
+          <img src="/images/divider.png" alt="divider" class="divider" />
+
+        <div class="box-container">
+          <div class="box">
+            <div class="client-info">
+              <h3>03. Nikita & Anant</h3>
+              <p><i class='bx bxs-quote-alt-left'></i>Nikita and Anant's wedding was a
+                 beautiful fusion of tradition, elegance, and love. The venue adorned with
+                  exquisite decorations set the stage for a memorable celebration. From 
+                  the intricate henna designs adorning Nikita's hands to Anant's dapper 
+                  attire, every detail spoke of the couple's style and grace. The air was
+                   filled with the sweet fragrance of flowers as family and friends 
+                   gathered to witness their union. Amidst joyous music and heartfelt 
+                   speeches, Nikita and Anant exchanged vows, promising to walk hand in
+                    hand through life's journey. The atmosphere was brimming with love
+                     and excitement as they embarked on this new chapter together, 
+                     surrounded by the blessings and well-wishes of their loved ones. 
+                  <i class='bx bxs-quote-alt-right'></i></p>
+            </div>
+            <img src="/images/Nikita-Anant.jpg" alt="Image not Found" />
+          </div>
+          <div class="box">
+            <div class="client-info">
+              <h3>04. Vaishnavi & Krishna</h3>
+              <p><i class='bx bxs-quote-alt-left'></i>Vaishnavi and Krishna's wedding was 
+                a celebration of timeless love and devotion. Held amidst the grandeur of a
+                traditional venue, the atmosphere was imbued with reverence and joy.
+                Vaishnavi, resplendent in her intricately adorned bridal attire, radiated
+                beauty and grace as she walked towards her beloved Krishna. Krishna,
+                regal in his ceremonial garb, awaited her with anticipation and
+                adoration. The sacred rituals performed during the ceremony symbolized
+                the union of their souls, while the vibrant colors, fragrant flowers,
+                and melodious music enveloped the venue in an aura of celebration.                
+            </div>
+            <img src="/images/Vaishnavi-Krishna.jpg" alt="Image not Found" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!--End Start Clients -->
+
+    
+    <!--Start Footer -->
+
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-section">
+      <h3>Contact Us</h3>
+      <p><i class='bx bxl-gmail'></i> aurnabar209@gmail.com</p>
+      <p><i class='bx bxs-phone'></i> +8801754158533</p>
+      <p><i class='bx bxs-map'></i> 
+        <a href="https://www.google.com.bd/maps/place/Bangladesh+University+of+Professionals+(BUP)" target="_blank">
+          BUP, Dhaka Cantonment<br>Bangladesh
+        </a>
+      </p>
+    </div>
+
+    <div class="footer-section">
+      <h3>Follow Us</h3>
+      <ul class="social-links">
+        <li><a href="https://www.facebook.com/ameer.sohail.18488"><i class='bx bxl-facebook'></i></a></li>
+        <li><a href="https://www.instagram.com/ameer_sohail_aurnab"><i class='bx bxl-instagram'></i></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>Made With Love <i class="bx bxs-heart"></i> By Ameer & Sunehra</p>
+    <p>&copy; Copyright — Don't you dare</p>
+  </div>
+</footer>
+
+
+  <!-- Client Login Modal -->
+<!-- Client Login/Signup Modal -->
+<div id="login-popup" class="popup-overlay">
+  <div class="popup-box">
+    <span class="close-btn" id="closeLoginBtn">&times;</span>
+    <h2 id="popup-title">Client Login</h2>
+
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Log In</button>
+      <p class="switch-form">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+      <p><a href="#">Forgot Password?</a></p>
+    </form>
+
+    <form id="signupForm" style="display: none;">
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+      <p class="switch-form">Already have an account? <a href="#" id="switchToLogin">Log In</a></p>
+    </form>
+  </div>
+</div>
+
+
+  <script type="module">
+  import { createClient } from '';
+
+  const supabaseUrl = ''; 
+  const supabaseKey = ''
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+   const loginPopup = document.getElementById("login-popup");
+    const loginToggle = document.getElementById("login-toggle");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    const switchToSignup = document.getElementById("switchToSignup");
+    const switchToLogin = document.getElementById("switchToLogin");
+    const popupTitle = document.getElementById("popup-title");
+
+    loginToggle.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        // Logout
+        await supabase.auth.signOut();
+        alert("Logged out!");
+        loginToggle.textContent = "Login";
+      } else {
+        // Show login popup
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        popupTitle.textContent = "Client Login";
+        loginPopup.style.display = "flex";
+      }
+    });
+
+    closeLoginBtn.addEventListener("click", () => {
+      loginPopup.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === loginPopup) {
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Switch between login/signup forms
+    switchToSignup.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginForm.style.display = "none";
+      signupForm.style.display = "block";
+      popupTitle.textContent = "Client Sign Up";
+    });
+
+    switchToLogin.addEventListener("click", (e) => {
+      e.preventDefault();
+      signupForm.style.display = "none";
+      loginForm.style.display = "block";
+      popupTitle.textContent = "Client Login";
+    });
+
+    // Login form submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Login failed: " + error.message);
+      } else {
+        alert("Login successful!");
+        loginToggle.textContent = "Logout";
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Signup form submit
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        alert("Sign up failed: " + error.message);
+      } else {
+        alert("Sign up successful! Please check your email to confirm your account.");
+        // Switch back to login form automatically
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        popupTitle.textContent = "Client Login";
+      }
+    });
+
+    // On page load update login button text depending on session
+    document.addEventListener("DOMContentLoaded", async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      loginToggle.textContent = session ? "Logout" : "Login";
+    });
+</script>
+
+</body>
+</html>

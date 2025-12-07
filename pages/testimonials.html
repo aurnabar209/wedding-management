@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Select Wedding Event</title>
+  <link rel="stylesheet" href="./../css/style.css" />
+  <link rel="stylesheet" href="./../css/testimonials.css" />
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+   html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-box {
+      background: #fff0f4;
+      padding: 40px 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease-in-out;
+      position: relative;
+    }
+    .popup-box h2 {
+      margin-bottom: 20px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: #d6336c;
+    }
+    .popup-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .popup-box button {
+      background-color: #ff7f9c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .popup-box .switch-form {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .popup-box .switch-form a {
+      color: #d6336c;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .forgot-link {
+  text-align: right;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.forgot-link a {
+  font-size: 13px;
+  color: #d6336c;
+  text-decoration: none;
+}
+
+.forgot-link a:hover {
+  text-decoration: underline;
+}
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  body {
+    background: #fff0f4;
+    font-family: sans-serif;
+    margin: 0;
+  }
+
+  h1 {
+    color: #c94c88;
+    margin-top: 6rem;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+  }
+
+  .subtitle {
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.5rem;
+    color: #c94c88;
+    margin-bottom: 3rem;
+  }
+
+  .card-container {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding-bottom: 4rem;
+  }
+
+  .event-card {
+    background: #fff;
+    border: 2px solid #f9c;
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    width: 220px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+
+  .event-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .event-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .event-card h2 {
+    margin: 0;
+    color: #c94c88;
+  }
+
+  .login-warning {
+    display: none;
+    padding: 1rem;
+    background-color: #ffe6ec;
+    color: #c00;
+    border: 1px solid #faa;
+    border-radius: 8px;
+    margin: 4rem auto 2rem;
+    max-width: 500px;
+    text-align: center;
+  }
+</style>
+
+</head>
+<>
+
+<header class="header">
+  <a href="./../index.html"> <img src="/images/logo.png" alt="Logo" style="width: 60px;"></a>
+  <input type="checkbox" id="check" />
+  <label for="check" class="menu-bar">
+    <i class="bx bx-menu" id="menu-icon"></i>
+    <i class="bx bx-x" id="close-icon"></i>
+  </label>
+  <nav class="navbar">
+      <a href="/">Home</a>
+      <a href="/about.html">About Us</a>
+      <a href="/services.html">Services</a>
+      <a href="/our_packages.html">Our Packages</a>
+      <a href="/venu_page.html">Venue</a>
+      <a href="/testimonials.html">Customize</a>
+      <a href="/login.html">Admin</a>
+      <a href="#" id="login-toggle">Login</a>
+    </nav>
+</header>
+
+<div id="auth-warning" class="login-warning">You must be logged in to continue.</div>
+
+<div id="event-cards" style="display: none; text-align: center; position: relative;">
+  <div class="background-shape"></div>
+  <h1>Select a Wedding Event</h1>
+  <div class="subtitle">Start customizing your celebration</div>
+  <div class="card-container">
+    <div class="event-card" onclick="goToEvent('haldi')">
+      <h2>Haldi</h2>
+    </div>
+    <div class="event-card" onclick="goToEvent('mehedi')">
+      <h2>Mehedi</h2>
+    </div>
+    <div class="event-card" onclick="goToEvent('wedding')">
+      <h2>Wedding</h2>
+    </div>
+    </div>
+    </div>
+    <div id="login-popup" class="popup-overlay">
+  <div class="popup-box">
+    <span class="close-btn" id="closeLoginBtn">&times;</span>
+    <h2 id="popup-title">Client Login</h2>
+
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Log In</button>
+      <p class="switch-form">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+      <p><a href="#">Forgot Password?</a></p>
+    </form>
+
+    <form id="signupForm" style="display: none;">
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+      <p class="switch-form">Already have an account? <a href="#" id="switchToLogin">Log In</a></p>
+    </form>
+  </div>
+</div>
+
+  
+
+
+<script type="module">
+  import { createClient } from '';
+
+  const supabaseUrl = '';
+  const supabaseKey = '';
+  const supabase = createClient(supabaseUrl, supabaseKey);
+   const loginPopup = document.getElementById("login-popup");
+    const loginToggle = document.getElementById("login-toggle");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    const switchToSignup = document.getElementById("switchToSignup");
+    const switchToLogin = document.getElementById("switchToLogin");
+    const popupTitle = document.getElementById("popup-title");
+
+    loginToggle.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        // Logout
+        await supabase.auth.signOut();
+         alert("Logged out!");
+         location.reload();
+
+      } else {
+        // Show login popup
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        popupTitle.textContent = "Client Login";
+        loginPopup.style.display = "flex";
+      }
+    });
+
+    closeLoginBtn.addEventListener("click", () => {
+      loginPopup.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === loginPopup) {
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Switch between login/signup forms
+    switchToSignup.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginForm.style.display = "none";
+      signupForm.style.display = "block";
+      popupTitle.textContent = "Client Sign Up";
+    });
+
+    switchToLogin.addEventListener("click", (e) => {
+      e.preventDefault();
+      signupForm.style.display = "none";
+      loginForm.style.display = "block";
+      popupTitle.textContent = "Client Login";
+    });
+
+    // Login form submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Login failed: " + error.message);
+      } else {
+        alert("Login successful!");
+        location.reload();
+
+      }
+    });
+
+    // Signup form submit
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        alert("Sign up failed: " + error.message);
+      } else {
+        alert("Sign up successful! Please check your email to confirm your account.");
+        // Switch back to login form automatically
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        popupTitle.textContent = "Client Login";
+      }
+    });
+
+    // On page load update login button text depending on session
+    document.addEventListener("DOMContentLoaded", async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      loginToggle.textContent = session ? "Logout" : "Login";
+    });
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (user) {
+    document.getElementById('event-cards').style.display = 'block';
+  } else {
+    document.getElementById('auth-warning').style.display = 'block';
+  }
+
+ window.goToEvent = function (eventType) {
+  window.location.href = `/event_form.html?type=${eventType}`;
+}
+
+</script>
+
+</body>
+</html>

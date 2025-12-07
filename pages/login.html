@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff0f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #c94f7c;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 0.6rem 2.5rem 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+      background-color: #eaf1ff;
+      box-sizing: border-box;
+    }
+
+    .eye-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      stroke: #ff69b4;
+      background: white;
+      border-radius: 50%;
+      padding: 2px;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: #ff8fa3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    button:hover {
+      background: #e06a82;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .forgot {
+      text-align: right;
+      font-size: 0.9rem;
+      color: #c94f7c;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="loginForm">
+    <h2>Login</h2>
+    <div class="error" id="errorMsg"></div>
+
+    <div class="input-wrapper">
+      <input type="email" id="email" placeholder="Email" required />
+    </div>
+
+    <div class="input-wrapper">
+      <input type="password" id="password" placeholder="Password" required />
+      <svg id="togglePassword" class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      </svg>
+    </div>
+
+    <div class="forgot" onclick="forgotPassword()">Forgot Password?</div>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js'
+
+    const supabaseUrl = ''
+    const supabaseKey = ''
+    const supabase = createClient(supabaseUrl, supabaseKey)
+
+    const form = document.getElementById('loginForm')
+    const errorMsg = document.getElementById('errorMsg')
+    const togglePassword = document.getElementById('togglePassword')
+    const passwordInput = document.getElementById('password')
+
+    let passwordVisible = false
+
+    togglePassword.addEventListener('click', () => {
+      passwordVisible = !passwordVisible
+      passwordInput.type = passwordVisible ? 'text' : 'password'
+
+      togglePassword.innerHTML = passwordVisible
+        ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.053 10.053 0 012.123-3.368m1.768-1.768A9.965 9.965 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.053 10.053 0 01-4.362 5.215M15 12a3 3 0 11-6 0 3 3 0 016 0zM3 3l18 18" />`
+        : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`
+    })
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault()
+      errorMsg.textContent = ''
+
+      const email = form.email.value.trim()
+      const password = form.password.value.trim()
+
+      const { data: { user }, error } = await supabase.auth.signInWithPassword({ email, password })
+
+      if (error) {
+        errorMsg.textContent = 'Login failed: ' + error.message
+        return
+      }
+
+      if (!user) {
+        errorMsg.textContent = 'No user found'
+        return
+      }
+
+      const { data: userProfile, error: profileError } = await supabase
+        .from('User')
+        .select('role')
+        .eq('email', user.email)
+        .maybeSingle()
+
+      if (profileError || !userProfile) {
+        errorMsg.textContent = 'Failed to get user role: ' + (profileError?.message || 'No profile')
+        return
+      }
+
+      const role = userProfile.role?.trim().toLowerCase()
+
+      if (role === 'admin') {
+        window.location.href = 'admin.html'
+      } else if (role === 'venue_owner') {
+        window.location.href = 'venue_owner.html'
+      } else {
+        errorMsg.textContent = 'Unknown user role: ' + role
+      }
+    })
+
+    window.forgotPassword = async function () {
+      const email = document.getElementById('email').value.trim()
+      if (!email) {
+        errorMsg.textContent = 'Please enter your email to reset password.'
+        return
+      }
+
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: 'http://localhost:3000/reset-password' // Change to your frontend
+      })
+
+      if (error) {
+        errorMsg.textContent = 'Error sending reset email: ' + error.message
+      } else {
+        alert('Reset link sent to your email.')
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Your Event</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body {
+      background: #fff0f4;
+      font-family: sans-serif;
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+      color: #d6336c;
+      font-family: 'Great Vibes', cursive;
+      margin-bottom: 2rem;
+    }
+    form {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    label {
+      font-weight: bold;
+    }
+    button {
+      background: #d6336c;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="form-title">Plan Your Event</h1>
+
+  <form id="eventForm" enctype="multipart/form-data">
+    <input type="hidden" id="eventType" name="type" />
+    
+    <label>Bride's Name</label>
+    <input type="text" name="bride" required />
+
+    <label>Groom's Name</label>
+    <input type="text" name="groom" required />
+
+    <label>Venue</label>
+    <input type="text" name="venue" required />
+
+    <label>Event Date</label>
+    <input type="date" name="date" required />
+
+    <label>Email</label>
+    <input type="email" name="to" required />
+
+    <label>Phone</label>
+    <input type="tel" name="phone" required />
+
+    <label>Menu (PDF)</label>
+    <input type="file" name="menu" accept=".pdf" required />
+
+    <label>Venue Decor Image</label>
+    <input type="file" name="decor" accept="image/*" required />
+
+    <label>Cake Image (optional)</label>
+    <input type="file" name="cake" accept="image/*" />
+
+    <label>Invitation Card Image</label>
+    <input type="file" name="card" accept="image/*" required />
+
+    <label>Budget</label>
+    <input type="number" name="budget" required />
+
+    <label>Parlor</label>
+    <input type="text" name="parlor" required />
+
+    <label>Guest Count</label>
+    <input type="number" name="guest_count" required />
+
+    <label>Background Music (optional)</label>
+    <input type="text" name="music" placeholder="e.g. instrumental.mp3" />
+
+    <label>Services (typed)</label>
+    <input type="text" name="services" placeholder="photographer, catering, etc." required />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script type="module">
+    // Set form title & hidden input based on URL ?type=
+    const urlParams = new URLSearchParams(window.location.search);
+    const type = urlParams.get("type");
+    document.getElementById("form-title").textContent = type 
+      ? `Plan Your ${type.charAt(0).toUpperCase() + type.slice(1)}`
+      : "Plan Your Event";
+    document.getElementById("eventType").value = type || "";
+
+    // Submit handler
+    document.getElementById("eventForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch("http://localhost:3000/api/send-event-email", {
+  method: "POST",
+  body: formData,
+});
+
+
+        const result = await res.json();
+        if (result.success) {
+          alert("Event submitted successfully!");
+          form.reset();
+        } else {
+          alert("Error: " + result.error);
+        }
+      } catch (err) {
+        alert("Network error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

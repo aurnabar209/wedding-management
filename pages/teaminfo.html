@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wedding Planner</title>
+     <link rel="stylesheet" href="./../css/style.css" /> 
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+    <link rel="stylesheet" href="../css/teaminfo.css" />
+     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+      <style>
+         html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+          html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+   .popup-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-box {
+      background: #fff0f4;
+      padding: 40px 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease-in-out;
+      position: relative;
+    }
+    .popup-box h2 {
+      margin-bottom: 20px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: #d6336c;
+    }
+    .popup-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .popup-box button {
+      background-color: #ff7f9c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .popup-box .switch-form {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .popup-box .switch-form a {
+      color: #d6336c;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .forgot-link {
+  text-align: right;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.forgot-link a {
+  font-size: 13px;
+  color: #d6336c;
+  text-decoration: none;
+}
+
+.forgot-link a:hover {
+  text-decoration: underline;
+}
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+  </style>
+  </head>
+  <body>
+    <!--Header Section-->
+
+    <header class="header">
+      <a href="./../index.html"> <img src="./../png/logo.svg" alt="logo"> </a>
+      <input type="checkbox" id="check" />
+      <label for="check" class="menu-bar">
+        <i class="bx bx-menu" id="menu-icon"></i>
+        <i class="bx bx-x" id="close-icon"></i>
+      </label>
+    <nav class="navbar">
+      <a href="/">Home</a>
+      <a href="/about.html">About Us</a>
+      <a href="/services.html">Services</a>
+      <a href="/our_packages.html">Our Packages</a>
+      <a href="/venu_page.html">Venue</a>
+      <a href="/testimonials.html">Testimonials</a>
+      <a href="/teaminfo.html">Our team</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/login.html">Admin</a>
+      <a href="#" id="login-toggle">Login</a>
+    </nav>
+    </header>
+    <!--End Header Section-->
+
+<!--start team -->
+
+<section class="team">
+  <div class="team-title">
+    <h1>Our Team</h1>
+  </div>
+  <div class="team-cards">
+    <div class="team-card">
+      <div class="team-img">
+        <img src="./../images/home-pra.jpg" alt="Image not Found" />
+      </div>
+      <div class="team-detail">
+        <h3>Ameer Sohail</h3>
+        <a href="https://www.instagram.com/ameer_sohail_aurnab/?next=%2Freel%2FDHf8qThz-sv%2F%3Figsh%3DMXRmcXNkcm8zeGt0Yg%253D%253D">
+          <i class="bx bxl-instagram s-icon"></i></a>
+          <a href="https://www.facebook.com/ameer.sohail.18488">
+            <i class='bx bxl-facebook s-icon' ></i></a>
+        <p>Designer</p>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-img">
+        <img src="./../images/home-rohini.jpg" alt="Image not Found" />
+      </div>
+      <div class="team-detail">
+        <h3>PAGOL</h3>
+        <a href="https://www.instagram.com/ameer_sohail_aurnab/?next=%2Freel%2FDHf8qThz-sv%2F%3Figsh%3DMXRmcXNkcm8zeGt0Yg%253D%253D">
+          <i class="bx bxl-instagram s-icon"></i></a>
+          <a href="https://www.facebook.com/ameer.sohail.18488">
+            <i class='bx bxl-facebook s-icon' ></i></a>
+        <p>Designer</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--end team -->
+    </div>
+
+    <!--Start Footer -->
+
+    <footer>
+      <div class="footer-container">
+        <div class="footer-content">
+          <h3>Contact Us</h3>
+          <p><i class='bx bxl-gmail'></i> aurnabar209@gmail.com</p>
+          <p><i class="bx bxs-phone"></i> +8801754158533</p>
+          <p>
+            <i class="bx bxs-map"></i>
+            <a href="https://www.google.com.bd/maps/place/Bangladesh+University+of+Professionals+(BUP)/@23.8398616,90.3550637,17z/data=!4m14!1m7!3m6!1s0x3755c1410ff7f515:0x7655eae2540befbe!2sBangladesh+University+of+Professionals+(BUP)!8m2!3d23.8398616!4d90.3576386!16s%2Fm%2F04q7s2d!3m5!1s0x3755c1410ff7f515:0x7655eae2540befbe!8m2!3d23.8398616!4d90.3576386!16s%2Fm%2F04q7s2d?entry=ttu&g_ep=EgoyMDI1MDQwOC4wIKXMDSoASAFQAw%3D%3D" target="blank">
+              BUP  <br /> Dhaka Cantonment.,<br />National Republic of Bangladesh </a>
+          </p>
+        </div>
+
+        
+        <div class="footer-content">
+          <h3>Follow Us</h3>
+          <ul class="footer-social-icons">
+            <li>
+              <a href="https://www.facebook.com/ameer.sohail.18488">
+                <i class='bx bxl-facebook' ></i></a>
+            </li>
+            <li>
+              <a href="https://www.instagram.com/ameer_sohail_aurnab/?next=%2Freel%2FDHf8qThz-sv%2F%3Figsh%3DMXRmcXNkcm8zeGt0Yg%253D%253D">
+                <i class='bx bxl-instagram' ></i></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>Made With Love <i class="bx bxs-heart"></i> By Ameer & Sunehra</p>
+        <p>© Copyright  Don't you dare</p>
+      </div>
+    </footer>
+    <div id="login-popup" class="popup-overlay">
+  <div class="popup-box">
+    <span class="close-btn" id="closeLoginBtn">&times;</span>
+    <h2 id="popup-title">Client Login</h2>
+
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Log In</button>
+      <p class="switch-form">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+      <p><a href="#">Forgot Password?</a></p>
+    </form>
+
+    <form id="signupForm" style="display: none;">
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+      <p class="switch-form">Already have an account? <a href="#" id="switchToLogin">Log In</a></p>
+    </form>
+  </div>
+</div>
+
+
+    <!--End Footer-->
+      </section>
+      <script type="module">
+  import { createClient } from '';
+
+  const supabaseUrl = ''; // your URL
+  const supabaseKey = ''; // your key
+
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+   const loginPopup = document.getElementById("login-popup");
+    const loginToggle = document.getElementById("login-toggle");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    const switchToSignup = document.getElementById("switchToSignup");
+    const switchToLogin = document.getElementById("switchToLogin");
+    const popupTitle = document.getElementById("popup-title");
+
+    loginToggle.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        // Logout
+        await supabase.auth.signOut();
+        alert("Logged out!");
+        loginToggle.textContent = "Login";
+      } else {
+        // Show login popup
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        popupTitle.textContent = "Client Login";
+        loginPopup.style.display = "flex";
+      }
+    });
+
+    closeLoginBtn.addEventListener("click", () => {
+      loginPopup.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === loginPopup) {
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Switch between login/signup forms
+    switchToSignup.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginForm.style.display = "none";
+      signupForm.style.display = "block";
+      popupTitle.textContent = "Client Sign Up";
+    });
+
+    switchToLogin.addEventListener("click", (e) => {
+      e.preventDefault();
+      signupForm.style.display = "none";
+      loginForm.style.display = "block";
+      popupTitle.textContent = "Client Login";
+    });
+
+    // Login form submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Login failed: " + error.message);
+      } else {
+        alert("Login successful!");
+        loginToggle.textContent = "Logout";
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Signup form submit
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        alert("Sign up failed: " + error.message);
+      } else {
+        alert("Sign up successful! Please check your email to confirm your account.");
+        // Switch back to login form automatically
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        popupTitle.textContent = "Client Login";
+      }
+    });
+
+    // On page load update login button text depending on session
+    document.addEventListener("DOMContentLoaded", async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      loginToggle.textContent = session ? "Logout" : "Login";
+    });
+</script>
+
+
+  </body>
+</html>

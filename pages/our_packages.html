@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Our Packages</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- External Styles -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./../css/our_package.css" />
+  <link rel="stylesheet" href="./../css/style.css" />
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+      html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .row {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .box-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .box {
+    flex: 1 1 45%;
+    max-width: 100%;
+  }
+
+   .popup-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-box {
+      background: #fff0f4;
+      padding: 40px 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease-in-out;
+      position: relative;
+    }
+    .popup-box h2 {
+      margin-bottom: 20px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: #d6336c;
+    }
+    .popup-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .popup-box button {
+      background-color: #ff7f9c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .popup-box .switch-form {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .popup-box .switch-form a {
+      color: #d6336c;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .forgot-link {
+      text-align: right;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .forgot-link a {
+      font-size: 13px;
+      color: #d6336c;
+      text-decoration: none;
+    }
+    .forgot-link a:hover {
+      text-decoration: underline;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+  </style>
+
+  <!-- Custom Styles -->
+  <style>
+    body {
+      background-color: #fff8fb;
+      font-family: 'Poppins', sans-serif;
+      padding-top: 80px;
+    }
+
+    .decorative-heading {
+      text-align: center;
+      font-size: 2.5rem;
+      margin: 40px 0 20px;
+      color: #d6336c;
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .package-card {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 0 auto 60px;
+      max-width: 1200px;
+      padding: 0 20px;
+      flex-wrap: nowrap; /* prevent wrapping */
+    }
+
+    .package {
+      flex: 0 0 260px; /* fixed width per card */
+      height: 320px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .package-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease;
+    }
+
+    .package.flipped .package-inner {
+      transform: rotateY(180deg);
+    }
+
+    .package-front,
+    .package-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      padding: 20px;
+      box-sizing: border-box;
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .package-back {
+      transform: rotateY(180deg);
+      background: #fff0f5;
+      color: #b03060; /* Soft rose text */
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 25px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .package-back p {
+      margin: 6px 0;
+    }
+
+    .heading {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .tab-background {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #d6336c;
+    }
+
+    .package-front button,
+    .package-popup-box button {
+      background: linear-gradient(135deg, #f8a6c1, #fcd1df); /* pink gradient */
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(246, 147, 175, 0.4);
+    }
+
+    .package-front button:hover,
+    .package-popup-box button:hover {
+      background: linear-gradient(135deg, #f472b6, #fbcfe8); /* deeper pink on hover */
+      box-shadow: 0 6px 16px rgba(244, 114, 182, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Popup Styling renamed */
+    .package-popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .package-popup-box {
+      background: #fff0f4;
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .package-popup-box input,
+    .package-popup-box textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .package-popup-box button {
+      background-color: #f7c6d9; /* Soft pink */
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .package-popup-box button:hover {
+      background-color: #e19ab3;
+    }
+
+    .close-package-popup {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+      <img src="/images/logo.png" alt="Logo" style="width: 60px;">
+      <input type="checkbox" id="check" />
+      <label for="check" class="menu-bar">
+        <i class="bx bx-menu" id="menu-icon"></i>
+        <i class="bx bx-x" id="close-icon"></i>
+      </label>
+      <nav class="navbar">
+      <a href="/">Home</a>
+      <a href="/about.html">About Us</a>
+      <a href="/services.html">Services</a>
+      <a href="/our_packages.html">Our Packages</a>
+      <a href="/venu_page.html">Venue</a>
+      <a href="/testimonials.html">Customize</a>
+      <a href="/login.html">Admin</a>
+      <a href="#" id="login-toggle">Login</a>
+    </nav>
+    </header>
+  <div class="container">
+    <h1 class="decorative-heading">Discover Your Dream Packages</h1>
+    <div class="package-card">
+      <!-- Package 1 -->
+      <div class="package" onclick="flipCard(this)">
+        <div class="package-inner">
+          <div class="package-front">
+            <h2 class="heading">Elegance Package</h2>
+            <p class="tab-background">Simple Sophistication</p>
+            <p class="price">BDT.79,999/-</p>
+            <button onclick="showPurchaseForm(event, 'Elegance Package', 79999)">Purchase Now</button>
+          </div>
+          <div class="package-back">
+            <p>Hair Styling</p>
+            <p>Light Makeup</p>
+            <p>Basic Facial</p>
+            <p>Relaxing Foot Spa</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package 2 -->
+      <div class="package" onclick="flipCard(this)">
+        <div class="package-inner">
+          <div class="package-front">
+            <h2 class="heading">Celebration Package</h2>
+            <p class="tab-background">Trendy Designs</p>
+            <p class="price">BDT.99,999/-</p>
+            <button onclick="showPurchaseForm(event, 'Celebration Package', 99999)">Purchase Now</button>
+          </div>
+          <div class="package-back">
+            <p>Manicure & Pedicure</p>
+            <p>Bridal Facial</p>
+            <p>Hair Treatment</p>
+            <p>Full Body Scrub</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package 3 -->
+      <div class="package" onclick="flipCard(this)">
+        <div class="package-inner">
+          <div class="package-front">
+            <h2 class="heading">Luxury Bliss Package</h2>
+            <p class="tab-background">Opulent Decor</p>
+            <p class="price">BDT.1,59,999/-</p>
+            <button onclick="showPurchaseForm(event, 'Luxury Bliss Package', 159999)">Purchase Now</button>
+          </div>
+          <div class="package-back">
+            <p>Premium Hair Spa</p>
+            <p>Luxury Makeup</p>
+            <p>Body Massage</p>
+            <p>Signature Glow Treatment</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package 4 -->
+      <div class="package" onclick="flipCard(this)">
+        <div class="package-inner">
+          <div class="package-front">
+            <h2 class="heading">Ostentatious Package</h2>
+            <p class="tab-background">Extravagant Designs</p>
+            <p class="price">BDT.2,99,999/-</p>
+            <button onclick="showPurchaseForm(event, 'Ostentatious Package', 299999)">Purchase Now</button>
+          </div>
+          <div class="package-back">
+            <p>Royal Spa Experience</p>
+            <p>Diamond Facial</p>
+            <p>Celebrity Makeup</p>
+            <p>Luxury Retreat Setup</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Popup -->
+  <div id="purchase-popup" class="package-popup-overlay">
+    <div class="package-popup-box">
+      <span class="close-package-popup" onclick="closePurchaseForm()">&times;</span>
+      <h2>Purchase Package</h2>
+      <form id="packagePurchaseForm">
+        <input type="text" name="name" placeholder="Your Name" required />
+        <input type="email" name="email" placeholder="Your Email" required />
+        <input type="tel" name="phone" placeholder="Phone" required />
+        <input type="text" name="package_name" id="package_name" readonly />
+        <input type="number" name="price" id="package_price" readonly />
+        
+        <!-- New Appointment Date input -->
+        <label for="appointment_date" style="font-weight: bold; margin-top: 10px; display: block; text-align: left;">Appointment Date</label>
+        <input type="date" name="appointment_date" id="appointment_date" required />
+
+        <textarea name="notes" placeholder="Additional Notes"></textarea>
+        <button type="submit">Confirm Purchase</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="login-popup" class="popup-overlay">
+    <div class="popup-box">
+      <span class="close-btn" id="closeLoginBtn">&times;</span>
+      <h2 id="popup-title">Client Login</h2>
+
+      <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit">Log In</button>
+        <p class="switch-form">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+        <p><a href="#">Forgot Password?</a></p>
+      </form>
+
+      <form id="signupForm" style="display: none;">
+        <input type="email" id="signupEmail" placeholder="Email" required />
+        <input type="password" id="signupPassword" placeholder="Password" required />
+        <button type="submit">Sign Up</button>
+        <p class="switch-form">Already have an account? <a href="#" id="switchToLogin">Log In</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script type="module">
+    import { createClient } from '';
+
+    const supabaseUrl = ''; // your URL
+    const supabaseKey = ''
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const loginPopup = document.getElementById("login-popup");
+    const loginToggle = document.getElementById("login-toggle");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    const switchToSignup = document.getElementById("switchToSignup");
+    const switchToLogin = document.getElementById("switchToLogin");
+    const popupTitle = document.getElementById("popup-title");
+
+    loginToggle.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        // Logout
+        await supabase.auth.signOut();
+        alert("Logged out!");
+        loginToggle.textContent = "Login";
+      } else {
+        // Show login popup
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        popupTitle.textContent = "Client Login";
+        loginPopup.style.display = "flex";
+      }
+    });
+
+    closeLoginBtn.addEventListener("click", () => {
+      loginPopup.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === loginPopup) {
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Switch between login/signup forms
+    switchToSignup.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginForm.style.display = "none";
+      signupForm.style.display = "block";
+      popupTitle.textContent = "Client Sign Up";
+    });
+
+    switchToLogin.addEventListener("click", (e) => {
+      e.preventDefault();
+      signupForm.style.display = "none";
+      loginForm.style.display = "block";
+      popupTitle.textContent = "Client Login";
+    });
+
+    // Login form submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Login failed: " + error.message);
+      } else {
+        alert("Login successful!");
+        loginToggle.textContent = "Logout";
+        loginPopup.style.display = "none";
+      }
+    });
+
+    // Signup form submit
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        alert("Sign up failed: " + error.message);
+      } else {
+        alert("Sign up successful! Please check your email to confirm your account.");
+        // Switch back to login form automatically
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        popupTitle.textContent = "Client Login";
+      }
+    });
+
+    // On page load update login button text depending on session
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      loginToggle.textContent = session ? "Logout" : "Login";
+    });
+
+    window.flipCard = (card) => {
+      card.classList.toggle('flipped');
+    };
+
+    window.showPurchaseForm = async (e, pkg, price) => {
+      e.stopPropagation();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert('Please log in to purchase a package.');
+        return;
+      }
+      document.getElementById('purchase-popup').style.display = 'flex';
+      document.getElementById('package_name').value = pkg;
+      document.getElementById('package_price').value = price;
+    };
+
+    window.closePurchaseForm = () => {
+      document.getElementById('purchase-popup').style.display = 'none';
+    };
+
+    document.getElementById('packagePurchaseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    name: form.name.value,
+    email: form.email.value,
+    phone: form.phone.value,
+    package_name: form.package_name.value,
+    price: form.price.value,
+    appointment_date: form.appointment_date.value,
+    notes: form.notes.value
+  };
+
+  const res = await fetch('/api/send-package-email', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  if (result.success) {
+    alert('Purchase confirmed! Email sent.');
+    closePurchaseForm();
+    form.reset();
+  } else {
+    alert('Error: ' + result.error);
+  }
+});
+
+  </script>
+</body>
+</html>

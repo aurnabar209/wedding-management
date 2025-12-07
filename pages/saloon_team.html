@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Saloon Team</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff0f4;
+      padding: 2rem;
+    }
+    h1 {
+      color: #c94f7c;
+    }
+    form, .filter-buttons {
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      margin: 5px;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #ff7f9f;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #e8668a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Saloon Team Management</h1>
+
+  <div class="filter-buttons">
+    <button onclick="loadTeam()">All</button>
+    <button onclick="filterTeam('Hired')">Hired</button>
+    <button onclick="filterTeam('Available')">Available</button>
+  </div>
+
+  <form id="add-form">
+    <input type="text" id="name" placeholder="Name" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="tel" id="phone" placeholder="Phone" required />
+    <input type="text" id="workplace" placeholder="Workplace" required />
+    <button type="submit">Add Worker</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Email</th><th>Phone</th><th>Workplace</th><th>Status</th><th>Hire Date</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="team-body"></tbody>
+  </table>
+
+  <script type="module">
+    import { createClient } from '';
+    
+    const supabase = createClient('', '');
+    const table = 'saloon_team';
+    const tbody = document.getElementById('team-body');
+    const form = document.getElementById('add-form');
+
+    async function loadTeam() {
+      const { data, error } = await supabase.from(table).select('*').order('id', { ascending: true });
+      if (error) return alert("Failed to load data");
+      renderTable(data);
+    }
+
+    async function filterTeam(status) {
+      const { data, error } = await supabase.from(table).select('*').eq('status', status);
+      if (error) return alert("Failed to filter");
+      renderTable(data);
+    }
+
+    function renderTable(data) {
+      tbody.innerHTML = '';
+      data.forEach(member => {
+        let hireDateFormatted = '';
+        if (member.hire_date) {
+          const d = new Date(member.hire_date);
+          hireDateFormatted = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${member.name}</td>
+          <td>${member.email}</td>
+          <td>${member.phone}</td>
+          <td>${member.workplace}</td>
+          <td>
+            <select onchange="updateStatus(${member.id}, this.value)">
+              <option ${member.status === 'Available' ? 'selected' : ''}>Available</option>
+              <option ${member.status === 'Hired' ? 'selected' : ''}>Hired</option>
+            </select>
+          </td>
+          <td><input type="date" value="${hireDateFormatted}" onchange="updateDate(${member.id}, this.value)"></td>
+          <td><button onclick="deleteMember(${member.id})">Delete</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const workplace = document.getElementById('workplace').value.trim();
+
+      if (!name || !email || !phone || !workplace) return alert("All fields required");
+
+      const { error } = await supabase.from(table).insert({
+        name, email, phone, workplace, status: 'Available'
+      });
+
+      if (error) alert("Add failed");
+      else {
+        form.reset();
+        loadTeam();
+      }
+    });
+
+    window.updateStatus = async (id, status) => {
+      const { error } = await supabase.from(table).update({ status }).eq('id', id);
+      if (error) alert("Update failed");
+    };
+
+    window.updateDate = async (id, hire_date) => {
+      const { error } = await supabase.from(table).update({ hire_date }).eq('id', id);
+      if (error) alert("Update failed");
+    };
+
+    window.deleteMember = async (id) => {
+      if (!confirm("Delete this member?")) return;
+      const { error } = await supabase.from(table).delete().eq('id', id);
+      if (error) alert("Delete failed");
+      else loadTeam();
+    };
+
+    window.loadTeam = loadTeam;
+    window.filterTeam = filterTeam;
+    loadTeam();
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Client Events</title>
+  <link rel="stylesheet" href="./../css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff0f4;
+      padding: 20px;
+    }
+    h2 {
+      color: #c94f7c;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+      background: white;
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background-color: #ffd6e8;
+    }
+    button {
+      padding: 6px 12px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .details-btn {
+      background-color: #ffa07a;
+      color: white;
+    }
+    .delete-btn {
+      background-color: #d9534f;
+      color: white;
+    }
+    #detailsModal {
+      display: none;
+      position: fixed;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 20px;
+      border: 2px solid #ccc;
+      z-index: 999;
+      width: 400px;
+    }
+    #detailsModal h3 {
+      margin-top: 0;
+    }
+    #detailsModal a {
+      display: block;
+      margin-bottom: 10px;
+    }
+    #closeModal {
+      background: #ccc;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Client Event Submissions</h2>
+
+  <table id="eventsTable">
+    <thead>
+      <tr>
+        <th>Email</th>
+         <th>Event Type</th>
+        <th>Venue</th>
+        <th>Groom</th>
+        <th>Bride</th>
+        <th>Budget</th>
+        <th>Phone</th>
+        <th>Date</th>
+        <th>Parlor</th>
+        <th>Services</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Filled dynamically -->
+    </tbody>
+  </table>
+
+  <div id="detailsModal">
+    <h3>Uploaded Files</h3>
+    <div id="fileLinks"></div>
+    <button id="closeModal">Close</button>
+  </div>
+
+  <script type="module">
+    import { createClient } from '';
+
+    const supabase = createClient(
+      '',
+      ''
+    );
+
+    const tableBody = document.querySelector('#eventsTable tbody');
+    const modal = document.getElementById('detailsModal');
+    const fileLinks = document.getElementById('fileLinks');
+    const closeModal = document.getElementById('closeModal');
+
+    async function fetchEvents() {
+      const { data, error } = await supabase.from('event_orders').select('*');
+      if (error) return console.error('Fetch error:', error);
+
+      tableBody.innerHTML = '';
+
+      data.forEach(event => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${event.user_email}</td>
+          <td>${event.event_type || ''}
+          <td>${event.venue}</td>
+          <td>${event.groom}</td>
+          <td>${event.bride}</td>
+          <td>${event.budget}</td>
+          <td>${event.phone}</td>
+          <td>${event.date}</td>
+          <td>${event.parlor}</td>
+          <td>${event.services}</td>
+          <td>
+            <button class="details-btn" data-id="${event.user_id}">Details</button>
+            <button class="delete-btn" data-id="${event.user_id}">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    tableBody.addEventListener('click', async (e) => {
+      const target = e.target;
+      const id = target.getAttribute('data-id');
+
+      if (target.classList.contains('details-btn')) {
+        const { data, error } = await supabase
+          .from('event_orders')
+          .select('menu_url, decor_url, cake_url, card_url')
+          .eq('user_id', id)
+          .single();
+
+        if (error) return alert('Failed to load file links');
+
+        fileLinks.innerHTML = '';
+        ['menu_url', 'decor_url', 'cake_url', 'card_url'].forEach(key => {
+          if (data[key]) {
+            const a = document.createElement('a');
+            a.href = data[key];
+            a.textContent = `Download ${key.replace('_url', '')}`;
+            a.target = '_blank';
+            fileLinks.appendChild(a);
+          }
+        });
+
+        modal.style.display = 'block';
+      }
+
+      if (target.classList.contains('delete-btn')) {
+        if (!confirm('Delete this event and all its files?')) return;
+
+        const { data, error } = await supabase
+          .from('event_orders')
+          .select('*')
+          .eq('user_id', id)
+          .single();
+
+        if (error || !data) return alert('Failed to find event');
+
+        // Delete files
+        const filePaths = [];
+        ['menu_url', 'decor_url', 'cake_url', 'card_url'].forEach(key => {
+          if (data[key]) {
+            const pathMatch = data[key].match(/event-files\/([^?]+)/);
+            if (pathMatch) filePaths.push(pathMatch[1]);
+          }
+        });
+
+        if (filePaths.length > 0) {
+          await supabase.storage.from('event-files').remove(filePaths);
+        }
+
+        await supabase.from('event_orders').delete().eq('user_id', id);
+        fetchEvents();
+      }
+    });
+
+    closeModal.onclick = () => {
+      modal.style.display = 'none';
+    };
+
+    fetchEvents();
+  </script>
+</body>
+</html>

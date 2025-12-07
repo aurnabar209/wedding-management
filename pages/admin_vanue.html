@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Venue Panel</title>
+  <link rel="stylesheet" href="./../css/style.css" />
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 2rem;
+      background: #fff0f4;
+      color: #333;
+    }
+
+    h1 {
+      color: #c94f7c;
+    }
+
+    .venue-card {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      border: 1px solid #ddd;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .venue-card img.cover-image {
+      width: 300px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .venue-details {
+      flex: 1;
+    }
+
+    .venue-card button {
+      margin-right: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #ff8fa3;
+      color: white;
+      cursor: pointer;
+    }
+
+    .venue-card button:hover {
+      background-color: #e06a82;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+      color: #c94f7c;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+    }
+
+    .modal-content button {
+      background-color: #ff8fa3;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .modal-content button:hover {
+      background-color: #e06a82;
+    }
+
+    .close-btn {
+      float: right;
+      cursor: pointer;
+      font-size: 20px;
+      color: #aaa;
+    }
+
+    .close-btn:hover {
+      color: #000;
+    }
+
+    #addVenueBtn {
+      background: #ff8fa3;
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+
+    #addVenueBtn:hover {
+      background: #e06a82;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Admin Venue Management</h1>
+<button id="addVenueBtn">Add Venue</button>
+<div id="venue-list"></div>
+
+<!-- Modal -->
+<div id="venueModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h3>Add Venue</h3>
+    <input id="venue-name" placeholder="Venue Name" />
+    <input id="venue-slug" placeholder="Slug (e.g., banani)" />
+    <textarea id="venue-desc" placeholder="Description"></textarea>
+    <input id="venue-price" placeholder="Price" />
+    <input type="file" id="venue-cover" accept="image/*" />
+    <button onclick="saveVenue()">Save Venue</button>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from ''
+
+  const supabaseUrl = ''
+  const supabaseKey = '' // Replace with your anon/public key
+  const supabase = createClient(supabaseUrl, supabaseKey)
+
+  const venueList = document.getElementById('venue-list')
+
+  document.getElementById('addVenueBtn').onclick = () => {
+    // Clear modal inputs on open
+    document.getElementById('venue-name').value = '';
+    document.getElementById('venue-slug').value = '';
+    document.getElementById('venue-desc').value = '';
+    document.getElementById('venue-price').value = '';
+    document.getElementById('venue-cover').value = '';
+    document.getElementById('venueModal').style.display = 'flex';
+  }
+
+  window.closeModal = () => {
+    document.getElementById('venueModal').style.display = 'none';
+  }
+
+  async function loadVenues() {
+    const { data: venues, error } = await supabase.from('venue').select('*')
+    if (error) return alert('Error loading venues: ' + error.message)
+
+    venueList.innerHTML = ''
+
+    for (const venue of venues) {
+      const coverUrl = `https://jlsudxeivhavpeeotnmg.supabase.co/storage/v1/object/public/venue-images/${venue.slug}/cover.jpg`
+
+      const div = document.createElement('div')
+      div.className = 'venue-card'
+
+     div.innerHTML = `
+  <img src="${coverUrl}" alt="Cover Image" class="cover-image" />
+  <div class="venue-details">
+    <h3>${venue.name}</h3>
+    <p>${venue.description}</p>
+    <p>Price: ${venue.price || 'N/A'}</p>
+    <button onclick="window.location.href='admin_venue_details.html?id=${venue.id}'">View Details</button>
+    <button onclick="deleteVenue('${venue.id}', '${venue.slug}')">Delete</button>
+  </div>
+`
+
+      venueList.appendChild(div)
+    }
+  }
+
+  window.saveVenue = async function () {
+    const saveBtn = document.querySelector('.modal-content button');
+    saveBtn.disabled = true;   // disable button immediately
+
+    const name = document.getElementById('venue-name').value.trim();
+    const slug = document.getElementById('venue-slug').value.trim();
+    const desc = document.getElementById('venue-desc').value.trim();
+    const price = document.getElementById('venue-price').value.trim();
+    const coverFile = document.getElementById('venue-cover').files[0];
+
+    if (!slug || !name || !desc || !price || !coverFile) {
+      alert("Please fill in all fields and upload a cover image.");
+      saveBtn.disabled = false;  // re-enable if error
+      return;
+    }
+
+    // Insert venue
+    const { data: insertedVenue, error: insertError } = await supabase
+      .from('venue')
+      .insert([{ name, slug, description: desc, price }])
+      .select()
+      .single();
+
+    if (insertError) {
+      alert('Insert error: ' + insertError.message);
+      saveBtn.disabled = false;
+      return;
+    }
+
+    // Upload cover image
+    const path = `${slug}/cover.jpg`;
+    console.log(path)
+    const { error: uploadError } = await supabase
+      .storage
+      .from('venue-images')
+      .upload(path, coverFile, {
+        cacheControl: '3600',
+        upsert: true
+      });
+
+    if (uploadError) {
+      alert("Image upload failed: " + uploadError.message);
+      saveBtn.disabled = false;
+      return;
+    }
+
+    alert('Venue added successfully!');
+
+    saveBtn.disabled = false;
+    closeModal();
+    loadVenues();
+  }
+
+  window.deleteVenue = async function (id, slug) {
+    if (!confirm('Are you sure you want to delete this venue?')) return;
+
+    // Step 1: List all files inside the venue's folder
+    const { data: files, error: listError } = await supabase
+      .storage
+      .from('venue-images')
+      .list(`${slug}/`);
+
+    if (listError) {
+      alert('Failed to list files for deletion: ' + listError.message);
+      return;
+    }
+
+    if (files.length > 0) {
+      // Get full paths to delete
+      const pathsToDelete = files.map(file => `${slug}/${file.name}`);
+
+      // Step 2: Remove all files from storage
+      const { error: deleteImagesError } = await supabase
+        .storage
+        .from('venue-images')
+        .remove(pathsToDelete);
+
+      if (deleteImagesError) {
+        alert('Failed to delete images: ' + deleteImagesError.message);
+        return;
+      }
+    }
+
+    // Step 3: Delete venue row from the table
+    const { error: deleteVenueError } = await supabase
+      .from('venue')
+      .delete()
+      .eq('id', id);
+
+    if (deleteVenueError) {
+      alert('Delete error: ' + deleteVenueError.message);
+      return;
+    }
+
+    alert('Venue and its images deleted successfully!');
+    loadVenues();
+  }
+
+  window.viewVenue = async function (id) {
+    const { data, error } = await supabase.from('venue').select('*').eq('id', id).single()
+    if (error) return alert('Error fetching venue details: ' + error.message)
+    alert(`Name: ${data.name}\nDescription: ${data.description}\nPrice: ${data.price}`)
+  }
+
+  loadVenues()
+</script>
+
+</body>
+</html>
